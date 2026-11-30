@@ -720,13 +720,13 @@ voc_plot <- ggplot(
 
   theme(
     axis.text.y = element_text(
-      size = 10,
+      size = 12,
       color = "black",
       face = "bold"
     ),
 
     axis.text.x = element_text(
-      size = 10,
+      size = 12,
       color = "black",
       face = "bold",
       angle = 45,
@@ -736,7 +736,6 @@ voc_plot <- ggplot(
 
     axis.title.x = element_text(
       face = "bold",
-      size = 13,
       margin = margin(t = 10)
     ),
 
@@ -992,7 +991,7 @@ heatmap_plot <- ggplot(
 
     # Plot spacing
     plot.margin = margin(
-      t = 15,
+      t = 25,
       r = 25,
       b = 15,
       l = 15
