@@ -662,7 +662,6 @@ print(go_category_counts, n = Inf)
 # 10. Create graph
 # ------------------------------------------------------------
 
-# Set y-axis limit above the maximum count
 y_max <- max(go_category_counts$n_genes, na.rm = TRUE)
 y_limit <- ceiling(y_max * 1.20 / 50) * 50
 
@@ -680,14 +679,13 @@ voc_plot <- ggplot(
     width = 0.7
   ) +
 
-  # Numbers at the end of each horizontal bar
   geom_text(
     aes(label = n_genes),
     position = position_dodge(width = 0.8),
     vjust = -0.35,
     size = 3.5,
     color = "black",
-    face = "bold"
+    fontface = "bold"
   ) +
 
   scale_fill_manual(
@@ -707,51 +705,20 @@ voc_plot <- ggplot(
     labels = function(x) stringr::str_wrap(x, width = 30)
   ) +
 
-  # Extra space on the right for numerical labels
   scale_y_continuous(
     limits = c(0, y_limit),
     expand = expansion(mult = c(0, 0.12)),
     breaks = scales::breaks_pretty()
   ) +
-  
+
   labs(
-    title = "VOC-Related Metabolic Functions in Two Yeast Isolates",
-    subtitle = paste(
-      "Comparison of predicted proteins assigned to selected",
-      "Gene Ontology (GO) biological process categories"
-    ),
     x = "Functional Category",
-    y = "Number of Annotated Proteins",
-    fill = "Yeast Isolate",
-    caption = paste(
-      "Figure 2. Counts represent unique predicted proteins assigned to selected VOC-related GO biological processes"
-    )
+    y = "Number of Annotated Proteins"
   ) +
 
   theme_classic() +
 
   theme(
-    plot.title = element_text(
-      face = "bold",
-      size = 20,
-      color = "black",
-      margin = margin(b = 8)
-    ),
-
-    plot.subtitle = element_text(
-      size = 14,
-      color = "black",
-      margin = margin(b = 14)
-    ),
-
-    plot.caption = element_text(
-      size = 12,
-      color = "black",
-      hjust = 0,
-      lineheight = 1.2,
-      margin = margin(t = 16)
-    ),
-
     axis.text.y = element_text(
       size = 10,
       color = "black",
@@ -759,9 +726,12 @@ voc_plot <- ggplot(
     ),
 
     axis.text.x = element_text(
-      size = 9,
+      size = 10,
       color = "black",
-      face = "bold"
+      face = "bold",
+      angle = 45,
+      hjust = 1,
+      vjust = 1
     ),
 
     axis.title.x = element_text(
@@ -775,19 +745,7 @@ voc_plot <- ggplot(
       size = 13
     ),
 
-    legend.position = "top",
-
-    legend.title = element_text(
-      face = "bold",
-      size = 13
-    ),
-
-    legend.text = ggtext::element_markdown(
-      size = 13
-    ),
-
-    panel.grid.major.y = element_blank(),
-    panel.grid.minor = element_blank(),
+    legend.position = "none",
 
     plot.margin = margin(
       t = 15,
@@ -821,167 +779,260 @@ ggsave(
   device = cairo_pdf,
   bg = "white"
 )
+
+
+# Display graph
+print(voc_plot)
+
+# Save high-resolution PNG
+ggsave(
+  "outputs/results_figs/WA_HU_VOC_GO_poster.png",
+  plot = voc_plot,
+  width = 14,
+  height = 9,
+  units = "in",
+  dpi = 900,
+  bg = "white"
+)
+
+# Save vector PDF
+ggsave(
+  "outputs/results_figs/WA_HU_VOC_GO_poster.pdf",
+  plot = voc_plot,
+  width = 14,
+  height = 9,
+  units = "in",
+  device = cairo_pdf,
+  bg = "white"
+)
 ```
 
 
 ### Using heatmap
 ```{r}
-# loading libraries
+# Loading libraries
 library(tidyverse)
 
+# ------------------------------------------------------------
 # 1. Combine candidate annotations
+# ------------------------------------------------------------
+
 combined_candidates <- bind_rows(
   WA = voc_candidates,
   HU = hu_candidates,
   .id = "Isolate"
 )
 
+# ------------------------------------------------------------
 # 2. Assign functional gene categories
+# ------------------------------------------------------------
+
 voc_heatmap_data <- combined_candidates %>%
   mutate(
     Annotation = str_to_lower(paste(Preferred_name, Description)),
     Gene_Category = case_when(
+
       str_detect(Annotation, "eat1|eath|alcohol acetyltransferase|acetyltransferase") ~
         "Alcohol acetyltransferases",
+
       str_detect(Annotation, "alcohol dehydrogenase") ~
         "Alcohol dehydrogenases",
+
       str_detect(Annotation, "aldehyde dehydrogenase") ~
         "Aldehyde dehydrogenases",
+
       str_detect(Annotation, "aminotransferase") ~
         "Aminotransferases",
+
       str_detect(Annotation, "decarboxylase") ~
         "Decarboxylases",
+
       str_detect(Annotation, "acetyl-coa") ~
         "Acetyl-CoA-related enzymes",
+
       str_detect(Annotation, "esterase|ester") ~
         "Ester-related enzymes",
+
       TRUE ~ NA_character_
     )
   ) %>%
   filter(!is.na(Gene_Category)) %>%
   distinct(Isolate, query, Gene_Category)
 
+# ------------------------------------------------------------
 # 3. Count candidate genes per category and isolate
+# ------------------------------------------------------------
+
+gene_category_order <- c(
+  "Alcohol acetyltransferases",
+  "Alcohol dehydrogenases",
+  "Aldehyde dehydrogenases",
+  "Aminotransferases",
+  "Decarboxylases",
+  "Acetyl-CoA-related enzymes",
+  "Ester-related enzymes"
+)
+
 heatmap_counts <- voc_heatmap_data %>%
-  count(Gene_Category, Isolate) %>%
+  count(Gene_Category, Isolate, name = "n") %>%
   complete(
-    Gene_Category,
+    Gene_Category = gene_category_order,
     Isolate = c("WA", "HU"),
     fill = list(n = 0)
+  ) %>%
+  mutate(
+    Gene_Category = factor(
+      Gene_Category,
+      levels = rev(gene_category_order)
+    ),
+    Isolate = factor(
+      Isolate,
+      levels = c("WA", "HU")
+    )
   )
 
+# ------------------------------------------------------------
 # 4. Create heatmap
+# ------------------------------------------------------------
+
 heatmap_plot <- ggplot(
   heatmap_counts,
-  aes(x = Isolate, y = Gene_Category, fill = n)
+  aes(
+    x = Isolate,
+    y = Gene_Category,
+    fill = n
+  )
 ) +
-  geom_tile(color = "white", linewidth = 1.5) +
-  geom_text(aes(label = n), size = 6, fontface = "bold") +
+
+  geom_tile(
+    color = "white",
+    linewidth = 1.5
+  ) +
+
+  geom_text(
+    aes(label = n),
+    size = 6,
+    fontface = "bold",
+    color = "black"
+  ) +
+
   scale_fill_gradient(
     low = "#F5F0FA",
     high = "#68428A",
     name = "Gene count"
   ) +
-  scale_x_discrete(labels = c(
-    "WA" = expression(italic("W. anomalus")),
-    "HU" = expression(italic("H. uvarum"))
-  )) +
-  labs(
-    title = "Comparison of VOC-Related Candidate Genes",
-    subtitle = expression(
-      "Functional annotation of " *
-        italic("W. anomalus") * " and " *
-        italic("H. uvarum") * " yeast isolates",
-    ),
-    x = "Yeast Isolate",
-    y = "Functional Gene Category",
-    caption = "Figure 3. VOC-related candidate genes."
+
+  # Scientific names italicized using plotmath
+  scale_x_discrete(
+    labels = c(
+      "WA" = expression(italic("W. anomalus")),
+      "HU" = expression(italic("H. uvarum"))
+    )
   ) +
+
+  labs(
+    x = "Yeast Isolate",
+    y = "Functional Gene Category"
+  ) +
+
   theme_minimal(base_size = 16) +
+
   theme(
-   plot.title = element_text(face = "bold", size = 20),
-    plot.subtitle = element_text(size = 15),
-    axis.title = element_text(face = "bold", size = 16),
-    axis.text.x = element_text(size = 15, color = "black"),
-    axis.text.y = element_text(size = 14, color = "black"),
-    legend.title = element_text(face = "bold", size = 14),
-    legend.text = element_text(size = 13),
-    panel.grid = element_blank(),
+
+    # X-axis labels: italic only
+    axis.text.x = element_text(
+      size = 12,
+      color = "black",
+      face = "plain",
+      margin = margin(t = 8)
+    ),
+
+    # Y-axis labels: bold, non-italic
+    axis.text.y = element_text(
+      size = 12,
+      color = "black",
+      face = "bold"
+    ),
+
+    # X-axis title
+    axis.title.x = element_text(
+      size = 15,
+      face = "bold",
+      color = "black",
+      margin = margin(t = 14)
+    ),
+
+    # Y-axis title
+    axis.title.y = element_text(
+      size = 15,
+      face = "bold",
+      color = "black",
+      margin = margin(r = 14)
+    ),
+
+    # Legend formatting
     legend.position = "right",
-    plot.margin = margin(15, 20, 15, 15),
-    plot.caption = element_text(
-      hjust =0.5,
-      size = 11
+
+    legend.title = element_text(
+      face = "bold",
+      size = 13,
+      color = "black"
+    ),
+
+    legend.text = element_text(
+      size = 12,
+      color = "black"
+    ),
+
+    legend.key.height = unit(1.2, "cm"),
+    legend.key.width = unit(0.5, "cm"),
+
+    # Remove unnecessary grid lines
+    panel.grid = element_blank(),
+
+    # Plot spacing
+    plot.margin = margin(
+      t = 15,
+      r = 25,
+      b = 15,
+      l = 15
     )
   )
 
+# ------------------------------------------------------------
 # 5. Display heatmap
-heatmap_plot
+# ------------------------------------------------------------
 
-# 6. Save high-resolution image
+print(heatmap_plot)
+
+# ------------------------------------------------------------
+# 6. Save high-resolution PNG
+# ------------------------------------------------------------
+
 ggsave(
   "outputs/results_figs/WA_HU_VOC_candidate_heatmap.png",
   plot = heatmap_plot,
   width = 11,
   height = 8,
-  dpi = 300,
+  units = "in",
+  dpi = 900,
   bg = "white"
 )
 
-# 7. save high-resolution pdf
+# ------------------------------------------------------------
+# 7. Save vector PDF
+# ------------------------------------------------------------
+
 ggsave(
   "outputs/results_figs/WA_HU_VOC_candidate_heatmap.pdf",
   plot = heatmap_plot,
   width = 11,
   height = 8,
-  units ="in",
-  dpi = 300,
+  units = "in",
   device = cairo_pdf,
   bg = "white"
 )
 
-```
-
-## Build an Annotation eveidence table
-```{r}
-library(tidyverse)
-
-combined_data <- bind_rows(
-  WA = eggnog_data,
-  HU = hu_data,
-  .id = "Isolate"
-)
-
-voc_evidence <- combined_data %>%
-  mutate(
-    Annotation = str_to_lower(
-      paste(Preferred_name, Description, EC, KEGG_ko, PFAMs)
-    )
-  ) %>%
-  filter(
-    str_detect(
-      Annotation,
-      "eat1|eath|ethyl acetate|isoamyl acetate|phenylethanol|phenyl ethanol|butyl acetate|ethyl hexanoate|acetate biosynthesis|alcohol acetyltransferase|ester biosynthesis"
-    )
-  ) %>%
-  dplyr::select(
-    Isolate,
-    query,
-    Preferred_name,
-    Description,
-    EC,
-    KEGG_ko,
-    KEGG_Pathway,
-    PFAMs
-  ) %>%
-  distinct()
-
-write_csv(
-  voc_evidence,
-  "outputs/VOC_annotation_evidence.csv"
-)
-
-View(voc_evidence)
 ```
 
 
