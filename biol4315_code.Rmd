@@ -817,7 +817,6 @@ svg(
 
 # Display graph
 print(voc_plot)
-
 dev.off()
 ```
 
@@ -1012,12 +1011,6 @@ heatmap_plot <- ggplot(
   )
 
 # ------------------------------------------------------------
-# 5. Display heatmap
-# ------------------------------------------------------------
-
-print(heatmap_plot)
-
-# ------------------------------------------------------------
 # 6. Save high-resolution PNG
 # ------------------------------------------------------------
 
@@ -1052,6 +1045,10 @@ svg(
     height = 9,
     bg = "white"
 )
+
+# Display heatmap
+print(heatmap_plot)
+dev.off()
 ```
 
 
