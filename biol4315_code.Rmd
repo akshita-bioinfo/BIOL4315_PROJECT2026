@@ -1038,7 +1038,7 @@ ggsave(
   bg = "white"
 )
 
-svg(
+grDevices::svg(
     filename = "outputs/results_figs/WA_HU_VOC_candidate_heatmap.svg",
     family = "Arial",
     width = 14,
