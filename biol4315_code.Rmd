@@ -1017,8 +1017,8 @@ heatmap_plot <- ggplot(
 ggsave(
   "outputs/results_figs/WA_HU_VOC_candidate_heatmap.png",
   plot = heatmap_plot,
-  width = 12,
-  height = 8,
+  width = 14,
+  height = 9,
   units = "in",
   dpi = 900,
   bg = "white"
@@ -1031,8 +1031,8 @@ ggsave(
 ggsave(
   "outputs/results_figs/WA_HU_VOC_candidate_heatmap.pdf",
   plot = heatmap_plot,
-  width = 12,
-  height = 8,
+  width = 14,
+  height = 9,
   units = "in",
   device = cairo_pdf,
   bg = "white"
@@ -1048,7 +1048,12 @@ svg(
 
 # Display heatmap
 print(heatmap_plot)
-dev.off()
+
+
+# Close SVG device only if successfully opened
+if (dev.cur() != 1) {
+  dev.off()
+}
 ```
 
 
