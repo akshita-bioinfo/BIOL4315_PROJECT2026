@@ -443,7 +443,11 @@ ggsave(filename = "outputs/results_figs/WA_HU_VOC_GO.png",
 ### Using ggplot2 (graph2)
 ```{r}
 # Seven-category VOC-related GO analysis
-# loading libraries
+
+# ------------------------------------------------------------
+# 0. Load libraries
+# ------------------------------------------------------------
+
 library(tidyverse)
 library(GO.db)
 library(AnnotationDbi)
@@ -511,8 +515,6 @@ hu_data <- read.delim(
 print(dim(wa_data))
 print(dim(hu_data))
 
-print(names(wa_data))
-
 stopifnot("query" %in% names(wa_data))
 stopifnot("GOs" %in% names(wa_data))
 stopifnot("query" %in% names(hu_data))
@@ -567,7 +569,7 @@ go_annotated <- go_long %>%
   )
 
 # ------------------------------------------------------------
-# 7. Seven functional categories
+# 7. Define seven functional categories
 # ------------------------------------------------------------
 
 category_order <- c(
@@ -579,9 +581,6 @@ category_order <- c(
   "Amino acid breakdown",
   "Fat and lipid metabolism"
 )
-
-# Provisional GO-term keyword rules.
-# These must be checked against the original grouping.
 
 go_category_rules <- tribble(
   ~GO_category, ~pattern,
@@ -631,7 +630,7 @@ voc_go_grouped <- map_dfr(
   distinct(Isolate, query, GO_category)
 
 # ------------------------------------------------------------
-# 9. Count proteins in each category
+# 9. Count annotated proteins per category
 # ------------------------------------------------------------
 
 go_category_counts <- voc_go_grouped %>%
@@ -656,7 +655,7 @@ go_category_counts <- voc_go_grouped %>%
     )
   )
 
-# Print counts
+# Display counts
 print(go_category_counts, n = Inf)
 
 # ------------------------------------------------------------
@@ -664,6 +663,7 @@ print(go_category_counts, n = Inf)
 # ------------------------------------------------------------
 
 y_max <- max(go_category_counts$n_genes, na.rm = TRUE)
+
 y_limit <- ceiling(y_max * 1.25 / 50) * 50
 
 voc_plot <- ggplot(
@@ -682,9 +682,9 @@ voc_plot <- ggplot(
 
   geom_text(
     aes(label = n_genes),
-    position = position_dodge(width = 0.8),
+    position = position_dodge(width = 0.85),
     vjust = -0.4,
-    size = 5,
+    size = 2.5,
     color = "black",
     fontface = "bold"
   ) +
@@ -729,7 +729,7 @@ voc_plot <- ggplot(
 
   scale_y_continuous(
     limits = c(0, y_limit),
-    expand = expansion(mult = c(0, 0.05)),
+    expand = expansion(mult = c(0, 0.08)),
     breaks = scales::breaks_pretty()
   ) +
 
@@ -738,92 +738,107 @@ voc_plot <- ggplot(
     y = "Number of Annotated Proteins"
   ) +
 
-  theme_classic() +
+  theme_classic(base_size = 7) +
 
   theme(
+
     axis.text.y = element_text(
       family = "Arial",
-      size = 16,
-      face = "bold"
+      size = 6.5,
+      face = "bold",
+      color = "black"
     ),
 
     axis.text.x = element_text(
       family = "Arial",
-      size = 14,
+      size = 5.5,
       face = "bold",
+      color = "black",
       angle = 45,
       hjust = 1,
       vjust = 1,
-      lineheight = 1.1,
-      margin = margin(t = 10)
+      lineheight = 1.05,
+      margin = margin(t = 5)
     ),
 
     axis.title.x = element_text(
       family = "Arial",
-      size = 19,
+      size = 7,
       face = "bold",
-      margin = margin(t = 18)
+      margin = margin(t = 8)
     ),
 
     axis.title.y = element_text(
       family = "Arial",
+      size = 7,
       face = "bold",
-      size = 19, 
-      margin = margin(r=15)
+      margin = margin(r = 7)
     ),
 
-    # remove legend
     legend.position = "none",
 
-    # graph margins
     plot.margin = margin(
-      t = 15,
-      r = 30,
-      b = 25,
-      l = 15
+      t = 5,
+      r = 5,
+      b = 5,
+      l = 5
     )
   )
 
-# Save high-resolution PNG
+# ------------------------------------------------------------
+# 11. Save high-resolution PNG
+# ------------------------------------------------------------
+
 ggsave(
   "outputs/results_figs/WA_HU_VOC_GO_poster.png",
   plot = voc_plot,
-  width = 14,
-  height = 9,
-  units = "in",
+  width = 9,
+  height = 6,
+  units = "cm",
   dpi = 900,
   bg = "white"
 )
 
-# Save vector PDF
+# ------------------------------------------------------------
+# 12. Save vector PDF
+# ------------------------------------------------------------
+
 ggsave(
   "outputs/results_figs/WA_HU_VOC_GO_poster.pdf",
   plot = voc_plot,
-  width = 14,
-  height = 9,
-  units = "in",
+  width = 9,
+  height = 6,
+  units = "cm",
   device = cairo_pdf,
   bg = "white"
 )
 
-# Save as SVG
-svg(
-  filename = "outputs/results_figs/WA_HU_VOC_GO_poster.svg",
-  family = "Arial",
-  width = 14,
-  height = 9,
+# ------------------------------------------------------------
+# 13. Save vector tiff
+# ------------------------------------------------------------
+
+ggsave(
+  "outputs/results_figs/WA_HU_VOC_GO_Poster.tiff",
+  plot = voc_plot,
+  device = "tiff",
+  width = 9,
+  height = 6,
+  units = "cm",
+  dpi = 600,
+  compression = "lzw",
   bg = "white"
 )
 
-# Display graph
+# ------------------------------------------------------------
+# 14. Display graph
+# ------------------------------------------------------------
 print(voc_plot)
-dev.off()
+
 ```
 
 
 ### Using heatmap
 ```{r}
-# Loading libraries
 library(tidyverse)
 
 # ------------------------------------------------------------
@@ -919,12 +934,12 @@ heatmap_plot <- ggplot(
 
   geom_tile(
     color = "white",
-    linewidth = 1.5
+    linewidth = 0.5
   ) +
 
   geom_text(
     aes(label = n),
-    size = 7,
+    size = 3.2,
     fontface = "bold",
     color = "black"
   ) +
@@ -935,7 +950,6 @@ heatmap_plot <- ggplot(
     name = "Gene count"
   ) +
 
-  # Scientific names italicized using plotmath
   scale_x_discrete(
     labels = c(
       "WA" = expression(italic("W. anomalus")),
@@ -948,111 +962,102 @@ heatmap_plot <- ggplot(
     y = "Functional Gene Category"
   ) +
 
+  theme_minimal(base_size = 8) +
+
   theme(
 
-    # X-axis labels: italic only
     axis.text.x = element_text(
-      size = 16,
+      size = 7,
       color = "black",
-      face = "plain",
-      margin = margin(t = 8)
+      face = "italic"
     ),
 
-    # Y-axis labels: bold, non-italic
     axis.text.y = element_text(
-      size = 16,
+      size = 6.5,
       color = "black",
       face = "bold"
     ),
 
-    # X-axis title
     axis.title.x = element_text(
-      size = 16,
-      face = "bold",
-      color = "black",
-      margin = margin(t = 14)
+      size = 7.5,
+      face = "bold"
     ),
 
-    # Y-axis title
     axis.title.y = element_text(
-      size = 16,
-      face = "bold",
-      color = "black",
-      margin = margin(r = 14)
+      size = 7.5,
+      face = "bold"
     ),
 
-    # Legend formatting
     legend.position = "right",
 
     legend.title = element_text(
       face = "bold",
-      size = 16,
-      color = "black"
+      size = 8
     ),
 
     legend.text = element_text(
-      size = 14,
-      color = "black"
+      size = 7
     ),
 
-    legend.key.height = unit(1.2, "cm"),
-    legend.key.width = unit(0.5, "cm"),
+    legend.key.height = unit(0.35, "cm"),
+    legend.key.width = unit(0.25, "cm"),
 
-    # Remove unnecessary grid lines
     panel.grid = element_blank(),
 
-    # Plot spacing
     plot.margin = margin(
-      t = 25,
-      r = 25,
-      b = 15,
-      l = 15
+      t = 4,
+      r = 4,
+      b = 4,
+      l = 4
     )
   )
 
 # ------------------------------------------------------------
-# 6. Save high-resolution PNG
+# 5. Save PNG
 # ------------------------------------------------------------
 
 ggsave(
   "outputs/results_figs/WA_HU_VOC_candidate_heatmap.png",
   plot = heatmap_plot,
-  width = 14,
-  height = 9,
-  units = "in",
+  width = 9,
+  height = 6,
+  units = "cm",
   dpi = 900,
   bg = "white"
 )
 
 # ------------------------------------------------------------
-# 7. Save vector PDF
+# 6. Save PDF
 # ------------------------------------------------------------
 
 ggsave(
   "outputs/results_figs/WA_HU_VOC_candidate_heatmap.pdf",
   plot = heatmap_plot,
-  width = 14,
-  height = 9,
-  units = "in",
-  device = cairo_pdf,
+  width = 9,
+  height = 6,
+  units = "cm",
   bg = "white"
 )
 
-svg(
-    filename = "outputs/results_figs/WA_HU_VOC_candidate_heatmap.svg",
-    family = "Arial",
-    width = 14,
-    height = 9,
+# ------------------------------------------------------------
+# 7. Save TIFF
+# ------------------------------------------------------------
+
+ggsave(
+  "outputs/results_figs/WA_HU_VOC_candidate_heatmap.tiff",
+  plot = heatmap_plot,
+  device = "tiff",
+  width = 9,
+  height = 6,
+  units = "cm",
+  dpi = 600,
+  compression = "lzw",
+  bg = "white"
 )
 
 # Display heatmap
 print(heatmap_plot)
 
-
-# Close SVG device only if successfully opened
-if (dev.cur() != 1) {
-  dev.off()
-}
 ```
 
 
