@@ -448,6 +448,7 @@ library(tidyverse)
 library(GO.db)
 library(AnnotationDbi)
 library(ggtext)
+library(svglite)
 
 # ------------------------------------------------------------
 # 1. Define eggNOG column names
@@ -663,7 +664,7 @@ print(go_category_counts, n = Inf)
 # ------------------------------------------------------------
 
 y_max <- max(go_category_counts$n_genes, na.rm = TRUE)
-y_limit <- ceiling(y_max * 1.20 / 50) * 50
+y_limit <- ceiling(y_max * 1.25 / 50) * 50
 
 voc_plot <- ggplot(
   go_category_counts,
@@ -675,15 +676,15 @@ voc_plot <- ggplot(
 ) +
 
   geom_col(
-    position = position_dodge(width = 0.8),
-    width = 0.7
+    position = position_dodge(width = 0.85),
+    width = 0.72
   ) +
 
   geom_text(
     aes(label = n_genes),
     position = position_dodge(width = 0.8),
-    vjust = -0.35,
-    size = 3.5,
+    vjust = -0.4,
+    size = 5,
     color = "black",
     fontface = "bold"
   ) +
@@ -702,12 +703,33 @@ voc_plot <- ggplot(
 
   scale_x_discrete(
     drop = FALSE,
-    labels = function(x) stringr::str_wrap(x, width = 30)
+    labels = c(
+      "Sugar breakdown" =
+        "Sugar\nbreakdown",
+
+      "Fermentation" =
+        "Fermentation",
+
+      "Alcohol production and metabolism" =
+        "Alcohol production\nand metabolism",
+
+      "Aldehyde metabolism" =
+        "Aldehyde\nmetabolism",
+
+      "Aroma compound building blocks" =
+        "Aroma compound\nbuilding blocks",
+
+      "Amino acid breakdown" =
+        "Amino acid\nbreakdown",
+
+      "Fat and lipid metabolism" =
+        "Fat and lipid\nmetabolism"
+    )
   ) +
 
   scale_y_continuous(
     limits = c(0, y_limit),
-    expand = expansion(mult = c(0, 0.12)),
+    expand = expansion(mult = c(0, 0.05)),
     breaks = scales::breaks_pretty()
   ) +
 
@@ -720,32 +742,40 @@ voc_plot <- ggplot(
 
   theme(
     axis.text.y = element_text(
-      size = 12,
-      color = "black",
+      family = "Arial",
+      size = 16,
       face = "bold"
     ),
 
     axis.text.x = element_text(
-      size = 12,
-      color = "black",
+      family = "Arial",
+      size = 14,
       face = "bold",
       angle = 45,
       hjust = 1,
-      vjust = 1
-    ),
-
-    axis.title.x = element_text(
-      face = "bold",
+      vjust = 1,
+      lineheight = 1.1,
       margin = margin(t = 10)
     ),
 
-    axis.title.y = element_text(
+    axis.title.x = element_text(
+      family = "Arial",
+      size = 19,
       face = "bold",
-      size = 13
+      margin = margin(t = 18)
     ),
 
+    axis.title.y = element_text(
+      family = "Arial",
+      face = "bold",
+      size = 19, 
+      margin = margin(r=15)
+    ),
+
+    # remove legend
     legend.position = "none",
 
+    # graph margins
     plot.margin = margin(
       t = 15,
       r = 30,
@@ -754,9 +784,6 @@ voc_plot <- ggplot(
     )
   )
 
-# Display graph
-print(voc_plot)
-
 # Save high-resolution PNG
 ggsave(
   "outputs/results_figs/WA_HU_VOC_GO_poster.png",
@@ -779,31 +806,19 @@ ggsave(
   bg = "white"
 )
 
+# Save as SVG
+svg(
+  filename = "outputs/results_figs/WA_HU_VOC_GO_poster.svg",
+  family = "Arial",
+  width = 14,
+  height = 9,
+  bg = "white"
+)
 
 # Display graph
 print(voc_plot)
 
-# Save high-resolution PNG
-ggsave(
-  "outputs/results_figs/WA_HU_VOC_GO_poster.png",
-  plot = voc_plot,
-  width = 14,
-  height = 9,
-  units = "in",
-  dpi = 900,
-  bg = "white"
-)
-
-# Save vector PDF
-ggsave(
-  "outputs/results_figs/WA_HU_VOC_GO_poster.pdf",
-  plot = voc_plot,
-  width = 14,
-  height = 9,
-  units = "in",
-  device = cairo_pdf,
-  bg = "white"
-)
+dev.off()
 ```
 
 
@@ -910,7 +925,7 @@ heatmap_plot <- ggplot(
 
   geom_text(
     aes(label = n),
-    size = 6,
+    size = 7,
     fontface = "bold",
     color = "black"
   ) +
@@ -934,13 +949,11 @@ heatmap_plot <- ggplot(
     y = "Functional Gene Category"
   ) +
 
-  theme_minimal(base_size = 16) +
-
   theme(
 
     # X-axis labels: italic only
     axis.text.x = element_text(
-      size = 12,
+      size = 16,
       color = "black",
       face = "plain",
       margin = margin(t = 8)
@@ -948,14 +961,14 @@ heatmap_plot <- ggplot(
 
     # Y-axis labels: bold, non-italic
     axis.text.y = element_text(
-      size = 12,
+      size = 16,
       color = "black",
       face = "bold"
     ),
 
     # X-axis title
     axis.title.x = element_text(
-      size = 15,
+      size = 16,
       face = "bold",
       color = "black",
       margin = margin(t = 14)
@@ -963,7 +976,7 @@ heatmap_plot <- ggplot(
 
     # Y-axis title
     axis.title.y = element_text(
-      size = 15,
+      size = 16,
       face = "bold",
       color = "black",
       margin = margin(r = 14)
@@ -974,12 +987,12 @@ heatmap_plot <- ggplot(
 
     legend.title = element_text(
       face = "bold",
-      size = 13,
+      size = 16,
       color = "black"
     ),
 
     legend.text = element_text(
-      size = 12,
+      size = 14,
       color = "black"
     ),
 
@@ -1011,7 +1024,7 @@ print(heatmap_plot)
 ggsave(
   "outputs/results_figs/WA_HU_VOC_candidate_heatmap.png",
   plot = heatmap_plot,
-  width = 11,
+  width = 12,
   height = 8,
   units = "in",
   dpi = 900,
@@ -1025,13 +1038,20 @@ ggsave(
 ggsave(
   "outputs/results_figs/WA_HU_VOC_candidate_heatmap.pdf",
   plot = heatmap_plot,
-  width = 11,
+  width = 12,
   height = 8,
   units = "in",
   device = cairo_pdf,
   bg = "white"
 )
 
+svg(
+    filename = "outputs/results_figs/WA_HU_VOC_candidate_heatmap.svg",
+    family = "Arial",
+    width = 14,
+    height = 9,
+    bg = "white"
+)
 ```
 
 
