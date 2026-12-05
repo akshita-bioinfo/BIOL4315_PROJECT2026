@@ -3,23 +3,6 @@
 # Concatenate fastq files = fastq (2025) + fastq (2026)
 # cat WA.fastq WA_2026.fastq > WA_final.fastq
 # cat HU.fastq HU_2026.fastq > HU_final.fastq
-
-# BIOL4315_Project (seq data from last year)
-
-# install packages if req
-if (!requireNamespace("BiocManager", quietly = TRUE))
-  install.packages("BiocManager")
-
-BiocManager::install("Rqc")
-
-# Load required packages
-library(Rqc)
-library(ggplot2)
-library(fastqcr) 
-library(QuasR)
-library(ShortRead)
-library(here)
-
 # check if fastq files exist
 files <- list.files("data",
                     pattern = "\\.fastq$",
@@ -214,50 +197,3 @@ dir.create(path = "outputs/assembly" , showWarnings = TRUE)
 # --busco_db saccharomycetes \
 # --cpus $CPUS
 
-# packages and versions
-# > R.version.string
-# [1] "R version 4.6.1 (2026-06-24)"
-# > RStudio.Version()$version
-# [1] ‘2026.8.1.195’
-# > packageVersion("rmarkdown")
-# [1] ‘2.32’
-# sessionInfo()
-# R version 4.6.1 (2026-06-24)
-# Platform: aarch64-apple-darwin23
-# Running under: macOS Sequoia 15.8.3
-
-
-# Matrix products: default
-# BLAS:   /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libBLAS.dylib 
-# LAPACK: /Library/Frameworks/R.framework/Versions/4.6/Resources/lib/libRlapack.dylib;  LAPACK version 3.12.1
-# 
-# locale:
-#   [1] en_US.UTF-8/en_US.UTF-8/en_US.UTF-8/C/en_US.UTF-8/en_US.UTF-8
-# 
-# time zone: America/Vancouver
-# tzcode source: internal
-# 
-# attached base packages:
-#   [1] stats4    stats     graphics  grDevices utils     datasets  methods   base     
-# 
-# other attached packages:
-#   [1] ggtext_0.2.0         GO.db_3.23.1         AnnotationDbi_1.74.0 IRanges_2.46.0       S4Vectors_0.50.3     Biobase_2.72.0       BiocGenerics_0.58.1 
-# [8] generics_0.1.4       lubridate_1.9.5      forcats_1.0.1        stringr_1.6.0        dplyr_1.2.1          purrr_1.2.2          readr_2.2.0         
-# [15] tidyr_1.3.2          tibble_3.3.1         ggplot2_4.0.3        tidyverse_2.0.0     
-# 
-# loaded via a namespace (and not attached):
-#   [1] KEGGREST_1.52.2     gtable_0.3.6        xfun_0.62           tzdb_0.5.0          vctrs_0.7.3         tools_4.6.1         RSQLite_3.53.3      blob_1.3.0         
-# [9] pkgconfig_2.0.3     RColorBrewer_1.1-3  S7_0.2.2            lifecycle_1.0.5     compiler_4.6.1      farver_2.1.2        textshaping_1.0.5   Biostrings_2.80.2  
-# [17] Seqinfo_1.2.0       htmltools_0.5.9     yaml_2.3.12         pillar_1.11.1       crayon_1.5.3        cachem_1.1.0        tidyselect_1.2.1    digest_0.6.39      
-# [25] stringi_1.8.9       labeling_0.4.3      fastmap_1.2.0       grid_4.6.1          cli_3.6.6           magrittr_2.0.5      utf8_1.2.6          dichromat_2.0-1    
-# [33] withr_3.0.3         scales_1.4.0        bit64_4.8.6         timechange_0.4.0    rmarkdown_2.32      XVector_0.52.0      httr_1.4.9          bit_4.6.0          
-# [41] otel_0.3.0          ragg_1.5.2          png_0.1-9           hms_1.1.4           memoise_2.0.1       evaluate_1.0.5      knitr_1.52          rlang_1.3.0        
-# [49] gridtext_0.1.6      Rcpp_1.1.2          glue_1.8.1          DBI_1.3.0           BiocManager_1.30.27 xml2_1.6.0          rstudioapi_0.19.0   R6_2.6.1           
-# [57] systemfonts_1.3.2  
-
-# VERSIONS OF TOOLS USED:
-# NanoPlot 1.48.0
-# Sequali 1.0.2
-# Filtlong v0.3.1
-# flye 2.9.6-b1802
-# medaka 2.2.1
